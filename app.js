@@ -2,9 +2,9 @@ const productList = document.querySelector("#product-list");
 const loadingMessage = document.querySelector("#loading-message");
 
 const productImages = {
-  P01: "./assets/mug.png",
-  P02: "./assets/pouch.png",
-  P03: "./assets/notebook.png",
+  P01: "./images/mug.png",
+  P02: "./images/pouch.png",
+  P03: "./images/notebook.png",
 };
 
 const formatPrice = (price) => `${new Intl.NumberFormat("ko-KR").format(price)}원`;
