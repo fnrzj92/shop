@@ -49,7 +49,10 @@
           </div>
           <p class="section-note">곁에 두고 오래 쓰고 싶은<br>바람상점의 물건들</p>
         </div>
-        <p class="loading-message" id="message" role="status">상품을 불러오는 중입니다...</p>
+        <label for="search">상품명 검색</label>
+        <input id="search" type="search" autocomplete="off">
+        <button id="reset" type="button">검색 초기화</button>
+        <p class="loading-message" id="message" role="status"></p>
         <ul class="products" id="products" aria-live="polite"></ul>
       </section>
     </main>
