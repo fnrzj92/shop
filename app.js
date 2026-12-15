@@ -1,4 +1,4 @@
-import { addItem, removeItem, setQuantity } from "./cart.js";
+import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
 import { filterProducts } from "./search.js";
 
 const productList = document.querySelector("#products");
@@ -16,26 +16,6 @@ const productImages = {
 };
 
 const formatPrice = (price) => `${new Intl.NumberFormat("ko-KR").format(price)}원`;
-
-function update(change) {
-  try {
-    state.cart = change();
-  } catch (error) {
-    if (!(error instanceof RangeError)) {
-      throw error;
-    }
-
-    message.textContent = `${error.message} (1~99 사이의 정수만 입력할 수 있습니다)`;
-    message.classList.add("is-error");
-    return false;
-  }
-
-  if (message.textContent.startsWith("허용되지 않는 수량:")) {
-    message.textContent = "";
-    message.classList.remove("is-error");
-  }
-  return true;
-}
 
 function createProductCard(product, onAdd) {
   const card = document.createElement("li");
@@ -105,12 +85,13 @@ async function showProducts() {
 
     const renderCart = () => {
       cartList.replaceChildren();
+      const totals = summarize(state.cart, originalProducts);
+      summary.textContent = `소계 ${formatPrice(totals.subtotal)} · 배송비 ${formatPrice(totals.shipping)} · 합계 ${formatPrice(totals.payable)}`;
 
       if (state.cart.length === 0) {
         const emptyItem = document.createElement("li");
         emptyItem.textContent = "장바구니가 비어 있습니다.";
         cartList.append(emptyItem);
-        summary.textContent = "";
         return;
       }
 
@@ -154,8 +135,28 @@ async function showProducts() {
         cartList.append(row);
       }
 
-      summary.textContent = "";
     };
+
+    function update(change) {
+      try {
+        state.cart = change();
+      } catch (error) {
+        if (!(error instanceof RangeError)) {
+          throw error;
+        }
+
+        message.textContent = `${error.message} (1~99 사이의 정수만 입력할 수 있습니다)`;
+        message.classList.add("is-error");
+        renderCart();
+        return false;
+      }
+
+      if (message.textContent.startsWith("허용되지 않는 수량:")) {
+        message.textContent = "";
+        message.classList.remove("is-error");
+      }
+      return true;
+    }
 
     const renderProducts = (productsToRender) => {
       productList.replaceChildren(
