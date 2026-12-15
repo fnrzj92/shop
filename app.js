@@ -1,10 +1,14 @@
+import { filterProducts } from "./search.js";
+
 const productList = document.querySelector("#products");
 const message = document.querySelector("#message");
+const searchInput = document.querySelector("#search");
+const resetButton = document.querySelector("#reset");
 
 const productImages = {
-  P01: "./images/mug.png",
-  P02: "./images/pouch.png",
-  P03: "./images/notebook.png",
+  P01: "./images/mug_photo.png",
+  P02: "./images/pouch_photo.png",
+  P03: "./images/desk_scene.png",
 };
 
 const formatPrice = (price) => `${new Intl.NumberFormat("ko-KR").format(price)}원`;
@@ -70,16 +74,32 @@ async function showProducts() {
       return;
     }
 
-    const validProducts = products.filter(
+    const originalProducts = products.filter(
       (product) => product && Number.isInteger(product.price) && product.price >= 0,
     );
-    if (validProducts.length === 0) {
-      message.textContent = "등록된 상품이 없습니다.";
-      return;
-    }
 
-    productList.replaceChildren(...validProducts.map(createProductCard));
-    message.textContent = "";
+    const renderProducts = (productsToRender) => {
+      productList.replaceChildren(...productsToRender.map(createProductCard));
+    };
+
+    renderProducts(originalProducts);
+    message.textContent = originalProducts.length === 0 ? "등록된 상품이 없습니다." : "";
+
+    searchInput.addEventListener("input", () => {
+      const matchingProducts = filterProducts(originalProducts, searchInput.value);
+      renderProducts(matchingProducts);
+      message.textContent =
+        matchingProducts.length === 0
+          ? "검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요."
+          : "";
+    });
+
+    resetButton.addEventListener("click", () => {
+      searchInput.value = "";
+      renderProducts(originalProducts);
+      message.textContent =
+        originalProducts.length === 0 ? "등록된 상품이 없습니다." : "";
+    });
   } catch (error) {
     console.error("상품을 표시하지 못했습니다.", error);
     message.textContent = "상품 데이터를 불러오지 못했습니다.";
