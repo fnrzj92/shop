@@ -1,5 +1,6 @@
 import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
 import { filterProducts } from "./search.js";
+import { loadCart, saveCart } from "./storage.js";
 
 const productList = document.querySelector("#products");
 const message = document.querySelector("#message");
@@ -82,6 +83,8 @@ async function showProducts() {
     const originalProducts = products.filter(
       (product) => product && Number.isInteger(product.price) && product.price >= 0,
     );
+    const restoredCart = loadCart(localStorage, originalProducts);
+    state.cart = restoredCart.cart;
 
     const renderCart = () => {
       cartList.replaceChildren();
@@ -151,6 +154,8 @@ async function showProducts() {
         return false;
       }
 
+      saveCart(localStorage, state.cart);
+
       if (message.textContent.startsWith("허용되지 않는 수량:")) {
         message.textContent = "";
         message.classList.remove("is-error");
@@ -172,7 +177,9 @@ async function showProducts() {
 
     renderCart();
     renderProducts(originalProducts);
-    message.textContent = originalProducts.length === 0 ? "등록된 상품이 없습니다." : "";
+    message.textContent =
+      restoredCart.warning ||
+      (originalProducts.length === 0 ? "등록된 상품이 없습니다." : "");
 
     searchInput.addEventListener("input", () => {
       const matchingProducts = filterProducts(originalProducts, searchInput.value);
