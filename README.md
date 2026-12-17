@@ -64,12 +64,9 @@ npm test
 
 ## 배포
 
-배포 대상은 Azure Static Web Apps입니다. 현재 저장소의 [.github/workflows/ci.yml](./.github/workflows/ci.yml)은 GitHub Pages 배포를 설정하고 있으며, Azure Static Web Apps 배포 파일은 확인되지 않았습니다. 따라서 Azure 설정값은 확인이 필요합니다.
+배포 대상은 GitHub Pages입니다. `main` 브랜치에 push하고 테스트가 통과하면 [.github/workflows/ci.yml](./.github/workflows/ci.yml)을 통해 자동 배포됩니다.
 
-- 앱 위치: 확인 필요
-- 출력 위치: 확인 필요
-- `skip_app_build`: 확인 필요
-- 배포 주소: 확인 필요
+- 배포 주소: [https://fnrzj92.github.io/shop/](https://fnrzj92.github.io/shop/)
 
 ## 장애 사례
 
